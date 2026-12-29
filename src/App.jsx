@@ -638,6 +638,45 @@ function MainSpaApp() {
     }
   };
 
+const handlePullFromGoogleSheets = async (silent = false) => {
+    const url = (shopInfo.googleSheetUrl || '').trim();
+    if (!url) {
+      if (!silent) setToastMsg('กรุณาระบุ URL ของ Google Apps Script ก่อนดึงข้อมูล');
+      return;
+    }
+    try {
+      const res = await fetch(url);
+      const json = await res.json();
+      if (json && json.status === 'ok' && json.data) {
+        const d = json.data;
+        if (d.shopInfo) setShopInfo(d.shopInfo);
+        if (Array.isArray(d.services) && d.services.length > 0) setServices(d.services);
+        if (Array.isArray(d.staff) && d.staff.length > 0) setStaff(d.staff);
+        if (Array.isArray(d.rooms) && d.rooms.length > 0) setRooms(d.rooms);
+        if (Array.isArray(d.customers)) setCustomers(d.customers);
+        if (Array.isArray(d.transactions)) setTransactions(d.transactions);
+        if (Array.isArray(d.bookings)) setBookings(d.bookings);
+        if (Array.isArray(d.expenses)) setExpenses(d.expenses);
+        if (Array.isArray(d.staffLeaves)) setStaffLeaves(d.staffLeaves);
+        if (Array.isArray(d.staffOvertimes)) setStaffOvertimes(d.staffOvertimes);
+        if (!silent) setToastMsg('ดึงข้อมูลล่าสุดจาก Google Sheets เรียบร้อยแล้ว');
+      } else if (!silent) {
+        setToastMsg('ยังไม่มีข้อมูลสำรองใน Google Sheets');
+      }
+    } catch (err) {
+      if (!silent) setToastMsg('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้');
+    }
+  };
+
+  // ดึงข้อมูลจาก Google Sheets อัตโนมัติทุกครั้งที่เปิดแอปพลิเคชัน
+  useEffect(() => {
+    if ((shopInfo.googleSheetUrl || '').trim()) {
+      handlePullFromGoogleSheets(true);
+    }
+  }, []);
+
+
+
   // ---------------- AUTO-SYNC GOOGLE SHEETS (DEBOUNCED) ----------------
   const autoSyncInitRef = useRef(true);
   const autoSyncTimerRef = useRef(null);
@@ -5463,7 +5502,16 @@ function MainSpaApp() {
                             className="px-3 py-2 rounded-xl bg-[#5C462A] text-white font-bold hover:bg-[#493720]"
                           >
                             ซิงค์ Google Sheets
-                          </button>
+                          </button> 
+<button
+  type="button"
+  onClick={() => handlePullFromGoogleSheets(false)}
+  className="px-3 py-2 rounded-xl bg-emerald-700 text-white font-bold hover:bg-emerald-800"
+>
+  ดึงข้อมูลจาก Sheets
+</button>
+
+
                         </div>
                         <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#5C462A]">
                           <span className="px-2.5 py-1 rounded-lg bg-[#F5EDE0] border border-[#DFD2BE] font-semibold">
