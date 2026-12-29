@@ -625,11 +625,15 @@ function MainSpaApp() {
         body: JSON.stringify({
           exportedAt: new Date().toISOString(),
           shopInfo,
+          services,
+          staff,
+          rooms,
           transactions,
           bookings,
           expenses,
           customers,
-          staffLeaves
+          staffLeaves,
+          staffOvertimes
         })
       });
       setToastMsg('ส่งข้อมูลไปยัง Google Sheets เรียบร้อยแล้ว');
@@ -712,6 +716,9 @@ const handlePullFromGoogleSheets = async (silent = false) => {
             exportedAt,
             autoSync: true,
             shopInfo,
+                        services,
+            staff,
+            rooms,
             transactions,
             bookings,
             expenses,
@@ -741,6 +748,9 @@ const handlePullFromGoogleSheets = async (silent = false) => {
   }, [
     shopInfo.googleSheetUrl,
     shopInfo,
+    services,
+    staff,
+    rooms,
     transactions,
     bookings,
     expenses,
